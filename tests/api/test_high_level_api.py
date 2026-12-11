@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tab_err.api.high_level import create_errors
+from tab_err.api.high_level import create_errors, create_errors_with_config
 
 
 class TestHighLevelAPI:
@@ -102,3 +102,15 @@ class TestHighLevelAPI:
         assert pytest.approx(error_rate) == data_4rows_5columns_error_mask.to_numpy().mean()
         assert pytest.approx(error_rate) == data_10rows_3columns_error_mask.to_numpy().mean()
         assert pytest.approx(error_rate) == data_100rows_3columns_error_mask.to_numpy().mean()
+
+    def test_create_errors_mechanism_classes_balanced(self) -> None:
+        """Test that EAR, one instance per conditioning column, does not dominate the mechanisms of a wide table."""
+        n_columns, max_ear = 30, 20
+        rng = np.random.default_rng(0)
+        data = pd.DataFrame({f"col{i}": rng.random(100) for i in range(n_columns)})
+        _, _, config = create_errors_with_config(data, error_rate=0.1, seed=42)
+
+        mechanisms = [type(model.error_mechanism).__name__ for models in config.columns.values() for model in models]
+        # Uniform over all instances would give EAR about 28 of 30 columns, uniform over classes about 10.
+        assert mechanisms.count("EAR") <= max_ear
+        assert {"EAR", "ECAR", "ENAR"} <= set(mechanisms)
