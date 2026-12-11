@@ -40,7 +40,7 @@ class Replace(ErrorType):
             pd.Series: The data column, 'column', after Replace errors at the locations specified by 'error_mask' are introduced.
         """
         series = get_column(data, column).copy()
-        series_mask = get_column(error_mask, column)
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no text to replace
 
         if self.config.replace_what is None:
             msg = "The 'replace_what' parameter is not configured, defaulting to a random character from the given series. Replacements are not guaranteed."
