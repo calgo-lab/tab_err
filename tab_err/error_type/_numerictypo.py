@@ -47,17 +47,15 @@ class NumericTypo(ErrorType):
         Returns:
             pd.Series: The data column, 'column', after NumericTypo errors at the locations specified by 'error_mask' are introduced.
         """
-        series = get_column(data, column).copy().astype(str)
-        original_type = get_column(data, column).dtype
-
-        series_mask = get_column(error_mask, column)
+        series = get_column(data, column).copy()
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no digit to replace
 
         def butterfn(x: str) -> str:
             return numerictypo(x, self.config.numerictypo_keyboard_layout)
 
-        series.loc[series_mask] = series.loc[series_mask].apply(butterfn)
+        series.loc[series_mask] = series.loc[series_mask].astype(str).apply(butterfn).astype(series.dtype)
 
-        return series.astype(original_type)
+        return series
 
 
 def numerictypo(value: str, layout: str = "numpad") -> str:
