@@ -44,12 +44,16 @@ class Permutate(ErrorType):
             raise TypeError(msg)
 
     def _get_valid_columns(self: Permutate, data: pd.DataFrame) -> list[str | int]:
-        """Returns column names with string dtype elements."""
-        return data.select_dtypes(include=["string", "object"]).columns.to_list()
+        """Returns names of string columns in which every non-missing value contains the separator, as _apply requires."""
+        separator = self.config.permutation_separator
+        columns = data.select_dtypes(include=["string", "object"]).columns
+        return [col for col in columns if is_string_dtype(data[col]) and data[col].dropna().str.contains(separator, regex=False).all()]
 
     def _random_pattern_function(self: Permutate, old_string: str) -> str:
         """Generates a random permutation of `old_string` elements split on the `permutation_separator`."""
         old_list = old_string.split(self.config.permutation_separator)
+        if len(set(old_list)) == 1:  # All parts are identical, no permutation changes the value
+            return old_string
         new = old_list
         while new == old_list:  # Ensure the sample is different from original
             new = random.sample(old_list, len(old_list))
