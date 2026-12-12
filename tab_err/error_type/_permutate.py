@@ -83,7 +83,7 @@ class Permutate(ErrorType):
             pd.Series: The data column, 'column', after Permutate errors at the locations specified by 'error_mask' are introduced.
         """
         series = get_column(data, column).copy()
-        series_mask = get_column(error_mask, column)
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no text to change
 
         separator_counts = [x.count(self.config.permutation_separator) for x in series.dropna()]
         for i, count in enumerate(separator_counts):
