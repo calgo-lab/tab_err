@@ -1,6 +1,6 @@
 [project]
 name = "tab_err"
-version = "0.2.2"
+version = "0.3.0"
 description = "Fully-controllable error generation for tabular data."
 readme = "README.md"
 authors = [
