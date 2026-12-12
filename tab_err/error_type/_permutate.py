@@ -52,6 +52,8 @@ class Permutate(ErrorType):
     def _random_pattern_function(self: Permutate, old_string: str) -> str:
         """Generates a random permutation of `old_string` elements split on the `permutation_separator`."""
         old_list = old_string.split(self.config.permutation_separator)
+        if len(set(old_list)) == 1:  # All parts are identical, no permutation changes the value
+            return old_string
         new = old_list
         while new == old_list:  # Ensure the sample is different from original
             new = random.sample(old_list, len(old_list))
