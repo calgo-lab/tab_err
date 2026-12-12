@@ -53,7 +53,7 @@ class StickyKey(ErrorType):
         _validate_repeat_bounds(min_repeats, max_repeats)
 
         series = get_column(data, column).copy()
-        series_mask = get_column(error_mask, column)
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no text to change
         series.loc[series_mask] = series.loc[series_mask].apply(lambda value: sticky_key(value, min_repeats, max_repeats))
         return series
 
