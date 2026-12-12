@@ -64,10 +64,10 @@ class Mojibake(ErrorType):
         # TODO(nich): Check validity of supplied combo
         # TODO(nich): Choose valid combo if only one is None - don't ignore user choice
         if encoding_sender is None or encoding_receiver is None:
-            encoding_sender = random.choice(list(top10))
-            encoding_receiver = random.choice(list(encodings[encoding_sender]))
+            encoding_sender = random.choice(sorted(top10))
+            encoding_receiver = random.choice(sorted(encodings[encoding_sender]))
 
-        series_mask = get_column(error_mask, column)
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no text to change
         series.loc[series_mask] = (
             series.loc[series_mask].apply(lambda x: x.encode(encoding_sender, errors="ignore")).apply(lambda x: x.decode(encoding_receiver, errors="ignore"))
         )

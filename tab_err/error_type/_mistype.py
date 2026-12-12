@@ -23,8 +23,9 @@ class Mistype(ErrorType):
         pass
 
     def _get_valid_columns(self: Mistype, data: pd.DataFrame) -> list[str | int]:
-        """Returns all column names of columns with dtypes other than object. This is necessary for the high level API."""
-        return [col_name for col_name in data.columns.tolist() if data[col_name].dtype != "object"]
+        """Returns the column names whose dtype _apply can infer a target dtype for. This is necessary for the high level API."""
+        inferable_dtypes = ["string", "int64", "Int64", "float64", "Float64", "bool"]
+        return [col_name for col_name in data.columns.tolist() if data[col_name].dtype in inferable_dtypes]
 
     def _apply(self: Mistype, data: pd.DataFrame, error_mask: pd.DataFrame, column: int | str) -> pd.Series:
         """Applies the Mistype ErrorType to a column of data. Note that the dtype of the column is changed by this operation.

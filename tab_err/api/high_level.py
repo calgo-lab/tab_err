@@ -163,6 +163,14 @@ def _build_column_mechanism_dictionary(
     return columns_mechanisms
 
 
+def _choose_error_mechanism(error_mechanisms: list[ErrorMechanism], random_generator: Generator) -> ErrorMechanism:
+    """Draws an error mechanism class uniformly."""
+    classes = sorted({type(mechanism).__name__ for mechanism in error_mechanisms})
+    chosen_class = classes[random_generator.choice(len(classes))]
+    candidates = [mechanism for mechanism in error_mechanisms if type(mechanism).__name__ == chosen_class]
+    return candidates[random_generator.choice(len(candidates))]
+
+
 def _build_column_number_of_models_dictionary(
     data: pd.DataFrame, column_types: dict[int | str, list[ErrorType]], column_mechanisms: dict[int | str, list[ErrorMechanism]]
 ) -> dict[int | str, int]:
@@ -305,7 +313,7 @@ def create_errors_with_config(  # noqa: PLR0913, PLR0917
                 error_model_list.append(
                     ErrorModel(
                         error_type=col_type[column][random_generator.choice(len(col_type[column]))],
-                        error_mechanism=col_mechanisms[column][random_generator.choice(len(col_mechanisms[column]))],
+                        error_mechanism=_choose_error_mechanism(col_mechanisms[column], random_generator),
                         error_rate=error_rate,
                     )
                 )

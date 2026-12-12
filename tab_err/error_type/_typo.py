@@ -50,7 +50,7 @@ class Typo(ErrorType):
             pd.Series: The data column, 'column', after Typo errors at the locations specified by 'error_mask' are introduced.
         """
         series = get_column(data, column).copy()
-        series_mask = get_column(error_mask, column)
+        series_mask = get_column(error_mask, column) & series.notna()  # Missing values contain no text to change
 
         def butterfn(x: str) -> str:
             return typo(x, self.config.typo_error_period, self.config.typo_keyboard_layout)
